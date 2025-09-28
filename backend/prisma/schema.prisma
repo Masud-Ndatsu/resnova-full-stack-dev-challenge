@@ -1,0 +1,46 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Invoice {
+  id               String   @id @default(cuid())
+  invoice_number   String   @unique // Auto-generated sequence
+  date             DateTime @default(now())
+  customer_name    String
+  customer_address String
+  subtotal         Float    @default(0)
+  total            Float    @default(0) // Extendable for taxes/discounts
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  items InvoiceItem[]
+
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id           String @id @default(cuid())
+  product_code String
+  description  String
+  price        Float
+  quantity     Int
+  total        Float  @default(0) // price * quantity (calculated)
+
+  invoice_id String
+  invoice    Invoice @relation(fields: [invoice_id], references: [id], onDelete: Cascade)
+
+  @@map("invoice_items")
+}
